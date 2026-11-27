@@ -1,26 +1,235 @@
+/* ============================================================================
+ * app/globals.css — Estilos globales de Secret Gift
+ * ============================================================================
+ * Importamos Tailwind CSS y definimos:
+ * - Variables CSS del tema (colores Secret Gift)
+ * - Estilos base del body
+ * - Clases de utilidad personalizadas
+ *
+ * Paleta de colores:
+ * - Verde esmeralda (#047857 / emerald-700) → color principal
+ * - Verde oscuro (#064e3b / emerald-900) → acentos fuertes
+ * - Dorado (#d4a853) → detalles premium
+ * - Fondos claros (#fafaf5) → suavidad visual
+ * ============================================================================ */
+
 @import "tailwindcss";
 
+/* ---- Variables CSS del tema ---- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colores principales */
+  --sg-emerald: #047857;
+  --sg-emerald-light: #059669;
+  --sg-emerald-dark: #064e3b;
+  --sg-gold: #d4a853;
+  --sg-gold-light: #e5c07b;
+  --sg-gold-dark: #b8922e;
+
+  /* Fondos */
+  --sg-bg-primary: #fafaf5;
+  --sg-bg-card: #ffffff;
+  --sg-bg-dark: #0f1f1a;
+
+  /* Texto */
+  --sg-text-primary: #1a1a2e;
+  --sg-text-secondary: #4a4a6a;
+  --sg-text-muted: #8a8aa0;
+  --sg-text-on-dark: #f0f0f5;
+
+  /* Sombras */
+  --sg-shadow-sm: 0 1px 3px rgba(4, 120, 87, 0.08);
+  --sg-shadow-md: 0 4px 12px rgba(4, 120, 87, 0.12);
+  --sg-shadow-lg: 0 8px 30px rgba(4, 120, 87, 0.15);
+  --sg-shadow-gold: 0 4px 15px rgba(212, 168, 83, 0.25);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ---- Estilos base ---- */
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--sg-bg-primary);
+  color: var(--sg-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---- Scrollbar personalizado (Webkit) ---- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c4c4c4;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
+/* ---- Clases de utilidad personalizadas ---- */
+/* Usamos @layer components para que las utilidades de Tailwind (ej. pl-11, px-8)
+   puedan sobrescribir estos estilos cuando se combinen en el mismo elemento. */
+@layer components {
+  /* Gradiente principal (verde esmeralda) */
+  .sg-gradient {
+    background: linear-gradient(135deg, var(--sg-emerald-dark), var(--sg-emerald), var(--sg-emerald-light));
+  }
+
+  /* Gradiente con toque dorado */
+  .sg-gradient-gold {
+    background: linear-gradient(135deg, var(--sg-emerald-dark), var(--sg-emerald));
+  }
+
+  /* Tarjeta con sombra y borde sutil */
+  .sg-card {
+    background: var(--sg-bg-card);
+    border-radius: 1rem;
+    border: 1px solid rgba(4, 120, 87, 0.08);
+    box-shadow: var(--sg-shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .sg-card:hover {
+    box-shadow: var(--sg-shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Botón principal */
+  .sg-btn-primary {
+    background: var(--sg-emerald);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .sg-btn-primary:hover {
+    background: var(--sg-emerald-dark);
+    box-shadow: var(--sg-shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .sg-btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* Botón secundario (outline) */
+  .sg-btn-secondary {
+    background: transparent;
+    color: var(--sg-emerald);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: 2px solid var(--sg-emerald);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .sg-btn-secondary:hover {
+    background: var(--sg-emerald);
+    color: white;
+  }
+
+  /* Botón dorado (CTA especial) */
+  .sg-btn-gold {
+    background: linear-gradient(135deg, var(--sg-gold-dark), var(--sg-gold), var(--sg-gold-light));
+    color: var(--sg-emerald-dark);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    box-shadow: var(--sg-shadow-gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .sg-btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 168, 83, 0.35);
+  }
+
+  /* Badge de estado */
+  .sg-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+  }
+
+  /* Input estilizado */
+  .sg-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: white;
+  }
+
+  .sg-input:focus {
+    outline: none;
+    border-color: var(--sg-emerald);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.1);
+  }
+
+  .sg-input::placeholder {
+    color: var(--sg-text-muted);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Efecto de brillo para la revelación */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.sg-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 168, 83, 0.3) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Animación de entrada suave */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sg-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Patrón de fondo decorativo */
+.sg-pattern-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgba(4, 120, 87, 0.05) 1px, transparent 0);
+  background-size: 24px 24px;
 }
