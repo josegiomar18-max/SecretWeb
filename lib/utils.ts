@@ -152,3 +152,33 @@ export function getAppBaseUrl(): string {
 
   return configured ? configured.replace(/\/+$/, '') : 'http://localhost:3000';
 }
+
+/**
+ * Traduce los errores frecuentes de Supabase Auth a mensajes claros en español.
+ */
+export function formatSupabaseAuthError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes('rate limit')) {
+    return (
+      'Supabase alcanzó el límite temporal de envío de correos (2 por hora en el plan gratuito sin SMTP). ' +
+      'Puedes esperar unos minutos, configurar Resend en Supabase Auth → SMTP Settings, o ingresar usando la pestaña "Con contraseña".'
+    );
+  }
+  if (
+    lower.includes('error sending confirmation email') ||
+    lower.includes('error sending magic link') ||
+    lower.includes('error sending email')
+  ) {
+    return (
+      'Supabase no pudo enviar el correo de verificación (el SMTP configurado o `onboarding@resend.dev` no permite enviar a este destinatario sin un dominio verificado). ' +
+      'Si estás probando sin dominio propio, desactiva "Confirm email" en Supabase → Authentication → Providers → Email y usa la pestaña "Con contraseña".'
+    );
+  }
+  if (lower.includes('invalid login credentials')) {
+    return 'Correo o contraseña incorrectos.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'Tu correo aún no ha sido confirmado. Revisa tu bandeja o confírmalo en Supabase Auth → Users.';
+  }
+  return message;
+}

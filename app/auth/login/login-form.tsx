@@ -21,23 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-
-function formatAuthError(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes('rate limit')) {
-    return (
-      'Supabase alcanzó el límite temporal de envío de correos (2 por hora en el plan gratuito sin SMTP). ' +
-      'Puedes esperar unos minutos, configurar Resend en Supabase Auth → SMTP Settings, o ingresar usando la pestaña "Con contraseña".'
-    );
-  }
-  if (lower.includes('invalid login credentials')) {
-    return 'Correo o contraseña incorrectos.';
-  }
-  if (lower.includes('email not confirmed')) {
-    return 'Tu correo aún no ha sido confirmado. Revisa tu bandeja o confírmalo en Supabase Auth → Users.';
-  }
-  return message;
-}
+import { formatSupabaseAuthError } from '@/lib/utils';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -72,7 +56,7 @@ export default function LoginForm() {
       });
 
       if (authError) {
-        setError(formatAuthError(authError.message));
+        setError(formatSupabaseAuthError(authError.message));
       } else {
         setSent(true);
       }
@@ -102,7 +86,7 @@ export default function LoginForm() {
         });
 
         if (signUpError) {
-          setError(formatAuthError(signUpError.message));
+          setError(formatSupabaseAuthError(signUpError.message));
         } else if (data.session) {
           router.push(redirectTo);
           router.refresh();
@@ -116,7 +100,7 @@ export default function LoginForm() {
         });
 
         if (signInError) {
-          setError(formatAuthError(signInError.message));
+          setError(formatSupabaseAuthError(signInError.message));
         } else {
           router.push(redirectTo);
           router.refresh();

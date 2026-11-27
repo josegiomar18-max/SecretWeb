@@ -27,6 +27,7 @@ import {
   User,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { formatSupabaseAuthError } from '@/lib/utils';
 import { registerParticipantSchema } from '@/lib/validations/participant';
 
 interface ParticipantFormProps {
@@ -34,23 +35,6 @@ interface ParticipantFormProps {
   eventName: string;
   inviteCode: string;
   authenticatedEmail: string | null;
-}
-
-function formatParticipantAuthError(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes('rate limit')) {
-    return (
-      'Supabase alcanzó el límite de correos por hora del plan gratuito (2/h sin SMTP propio). ' +
-      'Puedes usar la pestaña "Con contraseña" para probar con usuarios confirmados desde Supabase Dashboard o configurar Resend SMTP.'
-    );
-  }
-  if (lower.includes('invalid login credentials')) {
-    return 'Correo o contraseña incorrectos.';
-  }
-  if (lower.includes('email not confirmed')) {
-    return 'Correo aún no confirmado. Confírmalo desde tu bandeja o en Supabase Dashboard → Authentication → Users.';
-  }
-  return message;
 }
 
 export default function ParticipantForm({
@@ -95,7 +79,7 @@ export default function ParticipantForm({
       });
 
       if (authError) {
-        setOtpError(formatParticipantAuthError(authError.message));
+        setOtpError(formatSupabaseAuthError(authError.message));
       } else {
         setOtpSent(true);
       }
@@ -126,7 +110,7 @@ export default function ParticipantForm({
         });
 
         if (signUpError) {
-          setOtpError(formatParticipantAuthError(signUpError.message));
+          setOtpError(formatSupabaseAuthError(signUpError.message));
         } else if (data.session) {
           router.refresh();
         } else {
@@ -139,7 +123,7 @@ export default function ParticipantForm({
         });
 
         if (signInError) {
-          setOtpError(formatParticipantAuthError(signInError.message));
+          setOtpError(formatSupabaseAuthError(signInError.message));
         } else {
           router.refresh();
         }
