@@ -1,17 +1,14 @@
 // ============================================================================
 // app/auth/login/page.tsx — Página de inicio de sesión (Server Component)
 // ============================================================================
-// Next.js 16 requiere que las páginas con hooks del cliente (useState,
-// useSearchParams) estén envueltas en un Suspense boundary.
-// Por eso separamos: este archivo es el Server Component que envuelve,
-// y LoginForm es el Client Component con la lógica interactiva.
-// ============================================================================
 
 import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 import LoginForm from './login-form';
 import { Gift } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
-// Fallback mientras carga el Client Component
 function LoginSkeleton() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 sg-pattern-bg">
@@ -25,10 +22,39 @@ function LoginSkeleton() {
   );
 }
 
-export default function LoginPage() {
+async function LoginContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>;
+}) {
+  const { redirectTo: rawRedirect } = await searchParams;
+  const redirectTo =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard';
+
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      redirect(redirectTo);
+    }
+  }
+
+  return <LoginForm />;
+}
+
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>;
+}) {
   return (
     <Suspense fallback={<LoginSkeleton />}>
-      <LoginForm />
+      <LoginContent searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -8,7 +8,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
   Gift,
@@ -20,11 +20,10 @@ import {
   KeyRound,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { formatSupabaseAuthError } from '@/lib/utils';
 
 export default function LoginForm() {
-  const router = useRouter();
   const [mode, setMode] = useState<'magic' | 'password'>('magic');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,6 +38,28 @@ export default function LoginForm() {
     rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
       ? rawRedirect
       : '/dashboard';
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        window.location.replace(redirectTo);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        window.location.assign(redirectTo);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [redirectTo]);
 
   const handleMagicLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,11 +108,13 @@ export default function LoginForm() {
 
         if (signUpError) {
           setError(formatSupabaseAuthError(signUpError.message));
+          setLoading(false);
         } else if (data.session) {
-          router.push(redirectTo);
-          router.refresh();
+          window.location.assign(redirectTo);
+          return;
         } else {
           setSent(true);
+          setLoading(false);
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -101,14 +124,14 @@ export default function LoginForm() {
 
         if (signInError) {
           setError(formatSupabaseAuthError(signInError.message));
+          setLoading(false);
         } else {
-          router.push(redirectTo);
-          router.refresh();
+          window.location.assign(redirectTo);
+          return;
         }
       }
     } catch {
       setError('Ocurrió un error inesperado. Intenta de nuevo.');
-    } finally {
       setLoading(false);
     }
   };

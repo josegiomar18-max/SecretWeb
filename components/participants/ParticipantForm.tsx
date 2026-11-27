@@ -12,7 +12,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   CheckCircle2,
@@ -27,6 +26,7 @@ import {
   User,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
 import { formatSupabaseAuthError } from '@/lib/utils';
 import { registerParticipantSchema } from '@/lib/validations/participant';
 
@@ -43,8 +43,6 @@ export default function ParticipantForm({
   inviteCode,
   authenticatedEmail,
 }: ParticipantFormProps) {
-  const router = useRouter();
-
   // Estado Paso 1: Verificación de correo
   const [authMode, setAuthMode] = useState<'magic' | 'password'>('magic');
   const [otpEmail, setOtpEmail] = useState('');
@@ -61,6 +59,7 @@ export default function ParticipantForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
+  const router = useRouter();
 
   const handleSendMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,10 +110,13 @@ export default function ParticipantForm({
 
         if (signUpError) {
           setOtpError(formatSupabaseAuthError(signUpError.message));
+          setOtpLoading(false);
         } else if (data.session) {
-          router.refresh();
+          router.push('/dashboard');
+          return;
         } else {
           setOtpSent(true);
+          setOtpLoading(false);
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -124,13 +126,14 @@ export default function ParticipantForm({
 
         if (signInError) {
           setOtpError(formatSupabaseAuthError(signInError.message));
+          setOtpLoading(false);
         } else {
-          router.refresh();
+          router.push('/dashboard');
+          return;
         }
       }
     } catch {
       setOtpError('Ocurrió un error al autenticar. Intenta de nuevo.');
-    } finally {
       setOtpLoading(false);
     }
   };
