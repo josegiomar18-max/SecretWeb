@@ -50,7 +50,7 @@ Si deseas activar envíos oficiales por WhatsApp:
    git add .
    git commit -m "Secret Gift listo para produccion"
    git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/secret-gift.git
+   git remote add origin https://github.com/josegiomar18-max/SecretWeb.git
    git push -u origin main
    ```
 2. Entra a <https://vercel.com>, haz clic en **Add New → Project** e importa tu repositorio `secret-gift`.
